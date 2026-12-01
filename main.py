@@ -1,7 +1,8 @@
-import os.path
+import os
 import sys
 import json
 from datetime import datetime, timezone, timedelta, date
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -77,6 +78,10 @@ def init_service():
     service = build("tasks", "v1", credentials=creds)
     synchronization(service)
     return service
+  except RefreshError:
+    print("トークン切れです")
+    os.remove(TOKEN_FILE)
+    return init_service()
   except Exception as err:
     print("通信できませんでした")
     return None
@@ -105,7 +110,12 @@ def items_show(items):
 
 def get_items(service):
   """google tasksからタスクの一覧取得"""
-  result = service.tasks().list(tasklist=DEFAULT_TASKLISTS).execute()
+  try:
+    result = service.tasks().list(tasklist=DEFAULT_TASKLISTS).execute()
+  except RefreshError:
+    os.remove(TOKEN_FILE)
+    service = init_service()
+    result = service.tasks().list(tasklist=DEFAULT_TASKLISTS).execute()
   items = result.get("items", [])
   
   if not items:
@@ -127,7 +137,12 @@ def make_body(title, due = None, notes = None):
 
 def add_item(service,body):
   """google tasksにタスクを追加する"""
-  service.tasks().insert(tasklist=DEFAULT_TASKLISTS,body=body).execute()
+  try:
+    service.tasks().insert(tasklist=DEFAULT_TASKLISTS,body=body).execute()
+  except RefreshError:
+    os.remove(TOKEN_FILE)
+    service = init_service()
+    service.tasks().insert(tasklist=DEFAULT_TASKLISTS,body=body).execute()
 
 def synchronization(service):
   """起動時の同期処理"""
