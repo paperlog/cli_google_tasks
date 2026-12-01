@@ -198,13 +198,13 @@ def main():
       items_show(items)
   else:
     if args[1][0] == "-":
-      if args[1] == "-c":
+      if args[1] == "-c" or args[1] == "--cache":
         items = json_read(TASKS_FILE)
         items_show(items)
         return 0
       if args[1] == "-h" or args[1] == "-- help":
         print("-h/--help : このヘルプ表示")
-        print("-c : ローカルjson読み込み")
+        print("-c/--cache : ローカルjson読み込み")
         shortcuts = json_read(SHORTCUT_FILE)
         for key in shortcuts.keys():
           print(key,":",shortcuts[key]["title"])
