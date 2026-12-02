@@ -33,10 +33,12 @@ def json_read(file_path):
 
 def format_due(due):
   """日時をgoogleのtasksの形式に整形"""
-  dt = f"2026/{due}"
+  dt = f"{date.today().year}/{due}"
   try:
     result = datetime.strptime(dt, "%Y/%m/%d,%H:%M")
     result = result.replace(tzinfo=timezone(timedelta(hours=9)))
+    if result < datetime.now(timezone(timedelta(hours=9))):
+      result = result.replace(year=result.year+1)
     return  result.isoformat()
   except ValueError:
     return None
