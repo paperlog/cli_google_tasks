@@ -31,6 +31,15 @@ def json_read(file_path):
     items = json.load(f)
   return items
 
+def require_json_file(path, message):
+  if not os.path.isfile(path):
+    print(message)
+    sys.exit(1)
+
+def init_json_file(path, value):
+  if not os.path.isfile(path):
+    json_write(path, value)
+
 def format_due(due):
   """日時をgoogleのtasksの形式に整形"""
   dt = f"{date.today().year}/{due}"
@@ -182,6 +191,12 @@ def shortcut(key):
   print("追加完了")
 
 def main():
+  # ファイルの確認
+  init_json_file(TASKS_FILE, [])
+  init_json_file(LOCAL_FILE, [])
+  init_json_file(SHORTCUT_FILE, {})
+  require_json_file(CREDENTIALS_FILE, "credentials.jsonが見つかりません")
+
   # コマンドライン引数取得
   args = sys.argv
   
